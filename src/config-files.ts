@@ -32,7 +32,6 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
     format: 'yaml',
     tracked: 'outside-repo',
     precedence:
-      // config-usage.md § Layers, the six-tier list.
       'Effective precedence, highest first: 1. Environment variable declared on the definition (`env: "NAME"`), parsed by the setting\'s type; unparseable text counts as unset. Booleans follow `parseFlag`: empty is unset, `1`/`y`/`true`/`yes`/`on` (lower or upper case) is true, any other text is false; 2. Runtime overrides: in-memory, non-persistent; 3. Config overlays: `PI_CONFIG_FILES` (platform path-list), followed by repeated `omp --config <path>` files; all are loaded as `config.yml`-style YAML for this process only; 4. Project settings: discovered via the settings capability (`settings.json` and `config.yml` from providers); 5. Global settings: the first present file among `~/.omp/agent/config.yml` and `config.yaml`; 6. Definition default',
     docsUrl: OMP_CONFIG_DOCS,
   },

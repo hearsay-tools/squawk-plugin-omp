@@ -97,9 +97,7 @@ function ompMcpNamePart(value, fallback) {
     return part.length > 0 ? part : fallback;
 }
 /** SDK RPC argv, in the order of the spec's spawn block. */
-export function buildOmpArgs(spec, excludeTools, 
-/** Ruling 22: an omp build that rejects `--add-dir` runs without the additional directories. */
-opts = {}) {
+export function buildOmpArgs(spec, excludeTools, opts = {}) {
     const args = [spec.squawkTools ? '--squawk-managed' : '--squawk-standalone', '--mode', 'rpc'];
     if (spec.minimal)
         args.push(...OMP_MINIMAL_ARGS);

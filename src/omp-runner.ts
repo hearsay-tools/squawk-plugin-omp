@@ -123,7 +123,6 @@ function ompMcpNamePart(value: string, fallback: string): string {
 export function buildOmpArgs(
   spec: AgentRunSpec,
   excludeTools?: readonly string[],
-  /** Ruling 22: an omp build that rejects `--add-dir` runs without the additional directories. */
   opts: { omitAddDir?: boolean } = {},
 ): string[] {
   const args = [spec.squawkTools ? '--squawk-managed' : '--squawk-standalone', '--mode', 'rpc'];
@@ -802,4 +801,3 @@ function wrapSpawnError(error: NodeJS.ErrnoException, bin: string): Error {
   }
   return error;
 }
-
