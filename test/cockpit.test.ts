@@ -1,0 +1,33 @@
+import { expect, it, vi } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { startPluginTestCockpit } from '@hearsay-tools/squawk/plugin/test';
+
+it('installs alongside omp, discovers catalogs and connects a managed task to the real host tool client', async () => {
+  const binDir = mkdtempSync(join(tmpdir(), 'omp-sdk-bin-'));
+  const events = join(binDir, 'events');
+  const fixture = new URL('./fake-sdk.mjs', import.meta.url);
+  try {
+    writeFileSync(join(binDir, 'squawk-omp-sdk'),
+      `#!/usr/bin/env node\nprocess.env.PROBE_EVENTS = ${JSON.stringify(events)};\nimport(${JSON.stringify(fixture.href)});\n`, { mode: 0o700 });
+    const cockpit = await startPluginTestCockpit({ binDir });
+    try {
+      expect(await cockpit.get('/models?runner=omp-sdk')).toMatchObject({ models: [{ id: 'sandbox/echo' }] });
+      expect(await cockpit.get(`/p/${cockpit.project}/runner-skills?runner=omp-sdk`)).toMatchObject({ skills: [{ id: 'probe' }] });
+      const id = await cockpit.startTask({ runner: 'omp-sdk', task: 'Wait until cancelled.' });
+      const wait = { timeout: 15000, interval: 100 };
+      await vi.waitFor(() => expect(readFileSync(events, 'utf8')).toMatch(/get_state[\s\S]*prompt/), wait);
+      await vi.waitFor(async () => {
+        expect(await cockpit.get(`/p/${cockpit.project}/runs/${id}`)).toMatchObject({
+          runner: 'omp-sdk', steps: [expect.objectContaining({ backend: 'omp-sdk', sessionId: 'sdk-session' })],
+        });
+      }, wait);
+      expect(await cockpit.cancelTask(id)).toBe(true);
+    } finally {
+      await cockpit.close();
+    }
+  } finally {
+    rmSync(binDir, { recursive: true, force: true });
+  }
+}, 45000);
