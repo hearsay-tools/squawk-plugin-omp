@@ -1,3 +1,4 @@
+import { cachePath } from './bundle.js';
 import { join } from 'node:path';
 /**
  * OMP's (Oh My Pi's) agent dir under `env`, mirroring how omp 18.8.0 resolves it
@@ -23,7 +24,7 @@ export function resolveOmpAgentDir(env, home) {
 export function ompSandboxPaths(env, home) {
     const root = ompRootDir(env, home);
     return {
-        readOnly: [join(home, '.agents', 'skills'), join(home, '.claude', 'plugins')],
+        readOnly: [cachePath(home), join(home, '.agents', 'skills'), join(home, '.claude', 'plugins')],
         readWrite: [resolveOmpAgentDir(env, home), ...['cache', 'logs', 'natives', 'puppeteer', 'run'].map(name => join(root, name))],
     };
 }

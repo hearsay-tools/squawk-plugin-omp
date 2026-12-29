@@ -2,9 +2,9 @@
 // profile. No API key, host profile or running cockpit is required.
 import { startPluginTestCockpit } from '@hearsay-tools/squawk/plugin/test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 
 const home = mkdtempSync(join(tmpdir(), 'squawk-omp-'));
 const dir = join(home, 'agent');
-const bin = join(import.meta.dirname, '../runtime/squawk-omp-sdk.mjs');
+const bin = join(import.meta.dirname, '../dist/launch.js');
 const controls = ['squawk_ask', 'squawk_done', 'squawk_wait'];
 let cockpitTurn = false;
 let doneRequested = false;
@@ -74,15 +74,13 @@ async function session(flags) {
 }
 
 async function cockpitSession() {
-  // The test kit owns HOME. Point only the companion at our temporary model.
-  const binDir = join(home, 'bin');
-  mkdirSync(binDir);
-  writeFileSync(join(binDir, 'squawk-omp-sdk'), `#!/bin/sh
-export PI_CODING_AGENT_DIR='${dir.replaceAll("'", "'\\''")}'
-exec '${bin.replaceAll("'", "'\\''")}' "$@"
-`, { mode: 0o700 });
-  const cockpit = await startPluginTestCockpit({ binDir });
+  const cockpit = await startPluginTestCockpit();
   try {
+    // The test kit packs into <temp>/plugin/package and gives Squawk <temp>/home.
+    assert(cockpit.pluginDir.endsWith('/plugin/package'));
+    const profile = join(cockpit.pluginDir, '../../home/.omp/agent');
+    mkdirSync(profile, { recursive: true });
+    copyFileSync(join(dir, 'models.yml'), join(profile, 'models.yml'));
     const catalog = await cockpit.get('/models?runner=omp-sdk');
     assert(catalog.models.some(model => model.id === 'sandbox/echo'), 'Missing sandbox model');
     cockpitTurn = true;
@@ -102,6 +100,15 @@ exec '${bin.replaceAll("'", "'\\''")}' "$@"
 }
 
 try {
+  // Keep only system tools and the Node installation. Never resolve a developer's Bun or OMP.
+  const tools = join(home, 'tools');
+  mkdirSync(tools);
+  symlinkSync(process.execPath, join(tools, 'node'));
+  symlinkSync(execFileSync('which', ['npm'], { encoding: 'utf8' }).trim(), join(tools, 'npm'));
+  process.env.PATH = `${tools}:/usr/bin:/bin`;
+  for (const name of ['bun', 'omp', 'squawk-omp-sdk']) {
+    assert.throws(() => execFileSync('which', [name], { stdio: 'ignore' }), `${name} unexpectedly on PATH`);
+  }
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   mkdirSync(dir);
   writeFileSync(join(dir, 'models.yml'), `providers:
@@ -125,6 +132,11 @@ try {
         execute: async () => ({content: [], details: null})});
     }
   }`);
+  const version = execFileSync(bin, ['--version'], {
+    cwd: home, env: { PATH: process.env.PATH, HOME: home }, timeout: 10000, encoding: 'utf8',
+  });
+  assert.match(version, /19\.8\.16/);
+  console.log('Cold launch:', version.trim());
   await session(['--no-tools']);
   await session(['--tools', 'read']);
   await cockpitSession();

@@ -1,3 +1,4 @@
+import { cachePath } from './bundle.js';
 import { join } from 'node:path';
 import type { RunnerSandboxPaths } from '@hearsay-tools/squawk/plugin';
 
@@ -25,7 +26,7 @@ export function resolveOmpAgentDir(env: NodeJS.ProcessEnv, home: string): string
 export function ompSandboxPaths(env: NodeJS.ProcessEnv, home: string): RunnerSandboxPaths {
   const root = ompRootDir(env, home);
   return {
-    readOnly: [join(home, '.agents', 'skills'), join(home, '.claude', 'plugins')],
+    readOnly: [cachePath(home), join(home, '.agents', 'skills'), join(home, '.claude', 'plugins')],
     readWrite: [resolveOmpAgentDir(env, home), ...['cache', 'logs', 'natives', 'puppeteer', 'run'].map(name => join(root, name))],
   };
 }

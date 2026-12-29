@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startPluginTestCockpit } from '@hearsay-tools/squawk/plugin/test';
@@ -9,9 +9,15 @@ it('installs alongside omp, discovers catalogs and connects a managed task to th
   const events = join(binDir, 'events');
   const fixture = new URL('./fake-sdk.mjs', import.meta.url);
   try {
-    writeFileSync(join(binDir, 'squawk-omp-sdk'),
+    // Pack the real adapter with a tiny test launcher instead of the native archives.
+    const root = process.env.HSQ_PLUGIN_DIR ?? join(import.meta.dirname, '..');
+    cpSync(join(root, 'package.json'), join(binDir, 'package.json'));
+    cpSync(join(root, 'dist'), join(binDir, 'dist'), {
+      recursive: true, filter: path => path !== join(root, 'dist', 'bundle'),
+    });
+    writeFileSync(join(binDir, 'dist', 'launch.js'),
       `#!/usr/bin/env node\nprocess.env.PROBE_EVENTS = ${JSON.stringify(events)};\nimport(${JSON.stringify(fixture.href)});\n`, { mode: 0o700 });
-    const cockpit = await startPluginTestCockpit({ binDir });
+    const cockpit = await startPluginTestCockpit({ plugin: binDir });
     try {
       expect(await cockpit.get('/models?runner=omp-sdk')).toMatchObject({ models: [{ id: 'sandbox/echo' }] });
       expect(await cockpit.get(`/p/${cockpit.project}/runner-skills?runner=omp-sdk`)).toMatchObject({ skills: [{ id: 'probe' }] });

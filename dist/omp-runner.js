@@ -803,7 +803,7 @@ function refusedOmpAddDir(stderr, args) {
 }
 function wrapSpawnError(error, bin) {
     if (error.code === 'ENOENT') {
-        return new Error(`\`${bin}\` not found on PATH: ${installHint}`);
+        return new Error(`\`${bin}\` not found: ${installHint}`);
     }
     return error;
 }
