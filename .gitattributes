@@ -1,0 +1,2 @@
+# Platform archives are already compressed. Avoid searching for Git deltas.
+dist/bundle/*.zst binary -delta

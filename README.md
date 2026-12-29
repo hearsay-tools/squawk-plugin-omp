@@ -6,44 +6,35 @@ replace `omp` on your PATH, or migrate tasks between runners.
 
 ## Install
 
-You need a Squawk 0.20 build with runner plugins, Git, and Bun (tested on Linux
-with Bun 1.5.0). The Marketplace installs the Squawk adapter. As with other
-runners, you install the agent executable separately. This executable uses
-`@oh-my-pi/pi-coding-agent` 19.8.16, not your global `omp` binary.
+On **Linux x64 (glibc)** and **macOS on Apple Silicon**, the Marketplace
+package includes Bun 1.5.0, OMP SDK 19.8.16 and the native libraries. You need
+Squawk 0.20 with runner plugins, Node 24.21+ on the server PATH and Git. No
+separate Bun, OMP, companion checkout or PATH change is needed.
 
-1. Install the companion in a permanent folder. Run these commands as the user
-   who runs Squawk. Review the checkout before installing its dependencies.
-
-   ```sh
-   git clone https://github.com/hearsay-tools/squawk-plugin-omp.git
-   cd squawk-plugin-omp
-   bun install --cwd runtime --production --frozen-lockfile
-   mkdir -p "$HOME/.local/bin"
-   ln -s "$PWD/runtime/squawk-omp-sdk.mjs" "$HOME/.local/bin/squawk-omp-sdk"
-   ```
-
-   Make sure `bun` and `squawk-omp-sdk` are on the Squawk server's PATH.
-   Alternatively, set `HSQ_OMP_SDK_BIN` to the absolute path of
-   `runtime/squawk-omp-sdk.mjs` in the server environment. `HSQ_OMP_BIN` is
-   for the built-in runner only.
-2. Run `squawk-omp-sdk --version` and `squawk-omp-sdk models --json`.
-   The SDK shares your OMP profile, including settings, sessions and logins.
-   If you have not configured a model, run `squawk-omp-sdk login`.
-3. In **Settings → Plugins → Marketplace**, search for `squawk-plugin-omp`.
-   Review and install the entry from `hearsay-tools`. Alternatively, run:
+1. In **Settings → Plugins → Marketplace**, search for `squawk-plugin-omp`.
+   Review and install the entry from `hearsay-tools`. Or use the CLI:
 
    ```sh
    hsq plugins inspect git+https://github.com/hearsay-tools/squawk-plugin-omp.git
    hsq plugins install git+https://github.com/hearsay-tools/squawk-plugin-omp.git
    ```
 
-4. Restart Squawk and select **OMP SDK** for a new task. Check
-   `hsq discover models --runner=omp-sdk` if no model appears.
+2. Restart Squawk. Choose **OMP SDK** for a new task. The SDK shares your OMP
+   profile, including settings, sessions and logins. Sign in through Squawk if
+   needed. Check `hsq discover models --runner=omp-sdk` if no model appears.
 
-Update both parts together: pull the reviewed revision in the companion
-checkout, repeat the frozen Bun install, and update the plugin in Squawk.
-To switch back, choose `omp` for new tasks. Keep the companion available while
-old `omp-sdk` tasks still need to resume.
+The first probe extracts the matching runtime into `~/.squawk-omp-sdk/`. It
+checks each archive against the bundled SHA-256 manifest. It does not install
+packages or download a runtime. Model providers may still need a network
+connection. Allow about 250 MiB for the download and 550 MiB per extracted
+version. To reclaim space, stop Squawk and any active SDK sessions before
+removing this cache. The next launch recreates it.
+
+Update the plugin in Squawk to update both parts. If upgrading from 0.1, remove
+`HSQ_OMP_SDK_BIN` from the server environment to use the bundle. You can keep
+that override to select an absolute path to a compatible companion. On other
+platforms the plugin still looks for `squawk-omp-sdk` on PATH. `HSQ_OMP_BIN`
+controls only the built-in runner.
 
 ## How it works
 
@@ -73,9 +64,21 @@ The adapter uses the public but unstable Squawk runner APIs. Before replacing
 Use Node 24, `npm ci`, then `npm run prepr -- --static`. Commit `dist/` with
 source changes: Marketplace installs the GitHub default branch without a build.
 Run `squeal start` and `npm run prepr -- --tests-only` for unit and temporary
-cockpit tests. With the companion dependencies installed, `squeal exec -- node
-scripts/sdk-smoke.mjs` exercises the real SDK, a loopback model and a real
+cockpit tests. `squeal exec -- node scripts/sdk-smoke.mjs` exercises the real SDK, a loopback model and a real
 Squawk task in disposable profiles. It needs no provider credentials.
+
+Run `npm run bundle` on Linux with Node 24 and npm 11 after changing the
+bridge or `runtime/package-lock.json`. This builds both targets in temporary
+folders using `npm ci --ignore-scripts`. Commit the updated `dist/bundle/`
+with the sources. `npm run verify:bundle` compares every decompressed archive
+with the locked files and bridge sources, then checks the manifest. Use
+`npm run build`, not `hsq plugins build` directly, to retain the archives.
+
+See [Bun's license and relinking instructions](runtime/BUN-LICENSE.md) and
+[the Bun source](https://github.com/oven-sh/bun/tree/bun-v1.5.0). The SDK
+packages include their licenses and third-party notices under the extracted
+`node_modules/`. The [runtime lockfile](runtime/package-lock.json) lists all
+package versions and sources.
 
 The adapter is derived from [Squawk's MIT-licensed OMP runner](https://github.com/hearsay-tools/squawk/tree/794fbd8347b1da39f817af7499cff797eba1f549/packages/cezar/src/runners/omp).
 See [LICENSE](LICENSE).

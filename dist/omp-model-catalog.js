@@ -154,7 +154,7 @@ export function parseOmpModels(stdout) {
         });
     }
     if (models.length === 0)
-        throw new Error('OMP reported no models (run squawk-omp-sdk login)');
+        throw new Error('OMP reported no models (sign in to OMP SDK in Squawk)');
     return models;
 }
 function effortLevelsOf(thinking) {

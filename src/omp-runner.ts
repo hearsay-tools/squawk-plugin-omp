@@ -147,7 +147,7 @@ function missingLifecycleTools(dump: unknown): string[] {
 }
 
 export interface OmpRunnerOptions {
-  /** Override the binary name/path; defaults to `squawk-omp-sdk` on PATH (`HSQ_OMP_SDK_BIN`). */
+  /** Override the binary name/path; defaults to the bundled launcher (`HSQ_OMP_SDK_BIN`). */
   bin?: string;
   /** Wall-clock timeout for a run (ms); per-spec `timeoutMs` still wins. */
   timeoutMs?: number;
@@ -797,7 +797,7 @@ function refusedOmpAddDir(stderr: string, args: readonly string[]): string[] | n
 
 function wrapSpawnError(error: NodeJS.ErrnoException, bin: string): Error {
   if (error.code === 'ENOENT') {
-    return new Error(`\`${bin}\` not found on PATH: ${installHint}`);
+    return new Error(`\`${bin}\` not found: ${installHint}`);
   }
   return error;
 }

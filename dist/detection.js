@@ -6,6 +6,6 @@ export const OMP_DETECTION = {
     binOverride,
     // Dry-run stands the runner up on the shared mock, so report it present.
     dryRun: 'always',
-    availableHint: 'if not authenticated, run `squawk-omp-sdk login`',
+    availableHint: 'sign in to OMP SDK in Squawk',
     missingHint: installHint,
 };

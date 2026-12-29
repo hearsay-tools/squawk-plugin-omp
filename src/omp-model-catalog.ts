@@ -153,7 +153,7 @@ export function parseOmpModels(stdout: string): ModelOption[] {
       ...(effortLevels ? { effortLevels } : {}),
     });
   }
-  if (models.length === 0) throw new Error('OMP reported no models (run squawk-omp-sdk login)');
+  if (models.length === 0) throw new Error('OMP reported no models (sign in to OMP SDK in Squawk)');
   return models;
 }
 
