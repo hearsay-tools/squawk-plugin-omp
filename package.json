@@ -1,0 +1,26 @@
+{
+  "name": "@hearsay-tools/squawk-plugin-omp",
+  "version": "0.1.0",
+  "description": "Oh My Pi SDK runner for Squawk. Requires Bun and the squawk-omp-sdk executable.",
+  "repository": { "type": "git", "url": "git+https://github.com/hearsay-tools/squawk-plugin-omp.git" },
+  "keywords": ["squawk-plugin", "squawk", "omp", "oh-my-pi"],
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./dist/index.js" },
+  "files": ["dist"],
+  "engines": { "squawk": "^0.20.0" },
+  "scripts": {
+    "build": "hsq plugins build",
+    "check:package": "hsq plugins check --allow-unstable",
+    "typecheck": "tsc --noEmit",
+    "prepr": "node scripts/prepr.mjs",
+    "test:built": "vitest run"
+  },
+  "devDependencies": {
+    "@hearsay-tools/squawk": "0.20.0-dev.12949",
+    "@types/node": "24.19.1",
+    "esbuild": "0.28.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.10"
+  }
+}
