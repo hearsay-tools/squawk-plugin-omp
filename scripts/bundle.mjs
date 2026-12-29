@@ -43,7 +43,11 @@ function platform(os, cpu) {
   const root = mkdtempSync(join(tmpdir(), 'omp-deps-'));
   try {
     for (const file of ['package.json', 'package-lock.json']) copyFileSync(join('runtime', file), join(root, file));
-    execFileSync('npm', ['ci', `--os=${os}`, `--cpu=${cpu}`, '--ignore-scripts', '--no-bin-links', '--no-audit', '--no-fund'], { cwd: root, stdio: 'inherit' });
+    // npm cannot infer Linux libc on macOS and would omit the optional Bun package.
+    const platformFlags = [`--os=${os}`, `--cpu=${cpu}`];
+    if (os === 'linux') platformFlags.push('--libc=glibc');
+    execFileSync('npm', ['ci', ...platformFlags, '--ignore-scripts', '--no-bin-links', '--no-audit', '--no-fund'],
+      { cwd: root, stdio: 'inherit' });
     const files = dependencyFiles(root);
     const target = `${os}-${cpu}`;
     const bun = files.filter(p => p.startsWith('node_modules/@oven/'));
