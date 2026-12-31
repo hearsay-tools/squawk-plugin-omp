@@ -8,7 +8,7 @@ replace `omp` on your PATH, or migrate tasks between runners.
 
 On **Linux x64 (glibc)** and **macOS on Apple Silicon**, the Marketplace
 package includes Bun 1.5.0, OMP SDK 19.8.16 and the native libraries. You need
-Squawk 0.20 or 0.21 with runner plugins, Node 24.21+ on the server PATH and Git. No
+Squawk 0.20 or later (below 1.0) with runner plugins, Node 24.21+ on the server PATH and Git. No
 separate Bun, OMP, companion checkout or PATH change is needed.
 
 1. In **Settings → Plugins → Marketplace**, search for `squawk-plugin-omp`.
