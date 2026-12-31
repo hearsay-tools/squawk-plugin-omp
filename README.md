@@ -8,7 +8,7 @@ replace `omp` on your PATH, or migrate tasks between runners.
 
 On **Linux x64 (glibc)** and **macOS on Apple Silicon**, the Marketplace
 package includes Bun 1.5.0, OMP SDK 19.8.16 and the native libraries. You need
-Squawk 0.20 with runner plugins, Node 24.21+ on the server PATH and Git. No
+Squawk 0.20 or 0.21 with runner plugins, Node 24.21+ on the server PATH and Git. No
 separate Bun, OMP, companion checkout or PATH change is needed.
 
 1. In **Settings → Plugins → Marketplace**, search for `squawk-plugin-omp`.
@@ -82,3 +82,14 @@ package versions and sources.
 
 The adapter is derived from [Squawk's MIT-licensed OMP runner](https://github.com/hearsay-tools/squawk/tree/794fbd8347b1da39f817af7499cff797eba1f549/packages/cezar/src/runners/omp).
 See [LICENSE](LICENSE).
+
+## Release
+
+A merge to `main` reaches every install from Git. The npm package is separate:
+
+1. Merge a pull request that sets the new version in `package.json` and in `package-lock.json`.
+2. Push the tag `v<version>` on that commit of `main`.
+3. The release workflow checks and packs the plugin. The owner approves the environment `npm`. Then the workflow publishes that exact file with npm trusted publishing. There is no npm token.
+
+npm trusts the workflow file `release.yml` with the environment `npm`. Keep both names. npm can trust a workflow only
+for a package that exists, so the owner publishes the first version by hand.
