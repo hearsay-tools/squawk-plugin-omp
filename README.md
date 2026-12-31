@@ -85,11 +85,8 @@ See [LICENSE](LICENSE).
 
 ## Release
 
-A merge to `main` reaches every install from Git. The npm package is separate:
+A merge to `main` is the release: Squawk installs the plugin from Git. Set the new version in `package.json` and in
+`package-lock.json` in the same pull request.
 
-1. Merge a pull request that sets the new version in `package.json` and in `package-lock.json`.
-2. Push the tag `v<version>` on that commit of `main`.
-3. The release workflow checks and packs the plugin. The owner approves the environment `npm`. Then the workflow publishes that exact file with npm trusted publishing. There is no npm token.
-
-npm trusts the workflow file `release.yml` with the environment `npm`. Keep both names. npm can trust a workflow only
-for a package that exists, so the owner publishes the first version by hand.
+The plugin is not on npm. npm refuses the package with `413 Payload Too Large`, because the bundled runtime makes it
+253 MB.
