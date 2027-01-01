@@ -36,6 +36,20 @@ it('keeps the two registrations apart where Squawk refuses a shared name', async
   expect(files(sdk).filter(id => files(omp).includes(id))).toEqual([]);
 });
 
+it('uses the OMP mark and its reverse for SDK, with a fallback on older hosts', () => {
+  const mark = 'M10 14h45v9h-9v33h-9V23h-9v22h-9V23h-9z';
+  expect(ompRunnerAs(OMP).display).toMatchObject({
+    icon: 'bot', logo: { viewBox: [8, 10, 49, 49], path: mark },
+  });
+  expect(ompRunnerAs(OMP_SDK).display).toMatchObject({
+    icon: 'bot',
+    logo: {
+      viewBox: [0, 0, 64, 64],
+      path: 'M12 0H52Q64 0 64 12V52Q64 64 52 64H12Q0 64 0 52V12Q0 0 12 0Z' + mark,
+    },
+  });
+});
+
 it('answers a dry-run prompt without a model', async () => {
   const child = spawn(DRY_RUN_BINARY, ['--squawk-managed', '--mode', 'rpc', '--resume', 'saved'], {
     env: { PATH: process.env.PATH }, stdio: ['pipe', 'pipe', 'inherit'],
