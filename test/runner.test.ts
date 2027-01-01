@@ -22,7 +22,7 @@ it('keeps prompts separate from session mode and preserves resume, model and eff
 });
 
 it('keeps SDK sessions distinct and waits for settlement, not agent_end', () => {
-  const started = mapOmpRpcMessage({ type: 'response', command: 'get_state', success: true, data: { sessionId: 'id' } }, createOmpUiState());
+  const started = mapOmpRpcMessage({ type: 'response', command: 'get_state', success: true, data: { sessionId: 'id' } }, createOmpUiState('omp-sdk'));
   expect(started.events).toEqual([{ type: 'session.started', sessionId: 'id', backend: 'omp-sdk' }]);
   const turn = ompTurnStarted(started.state);
   const interim = mapOmpRpcMessage({ type: 'agent_end' }, turn.state);

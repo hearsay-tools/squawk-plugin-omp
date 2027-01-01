@@ -1,9 +1,7 @@
 import { join } from 'node:path';
 import { agentHome, type AgentHomePaths, type RunnerConfigFile, EDITOR_PLUS_COMMIT_NOTE, PROJECT_AGENTS_FILE } from '@hearsay-tools/squawk/plugin';
 import type { RunnerAgentConfig } from '@hearsay-tools/squawk/plugin';
-import { OMP_ACCOUNTS } from './accounts.ts';
-
-const ompHome = (home: AgentHomePaths): string => agentHome(home, OMP_ACCOUNTS.homeSlot);
+import type { RunnerIdentity } from './identity.ts';
 
 const OMP_CONFIG_DOCS = 'https://github.com/can1357/oh-my-pi/blob/main/docs/config-usage.md';
 const OMP_MCP_DOCS = 'https://github.com/can1357/oh-my-pi/blob/main/docs/mcp-config.md';
@@ -13,7 +11,9 @@ const OMP_MCP_DOCS = 'https://github.com/can1357/oh-my-pi/blob/main/docs/mcp-con
  * loads no adapter. Order is presentation order: user → project → local, so the scope ladder
  * reads top (broad) to bottom (specific).
  */
-export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
+export function ompConfigFiles({ id, homeSlot }: RunnerIdentity): readonly RunnerConfigFile[] {
+  const ompHome = (home: AgentHomePaths): string => agentHome(home, homeSlot);
+  return [
   // ---- OMP: verified 2026-10-02 against v18.4.11 ----
   // Oh My Pi (`can1357/oh-my-pi`, docs at main @ 7318a70cf4ed). The user layer lives in
   // `AgentHomePaths.omp` (`$PI_CODING_AGENT_DIR` or `~/${PI_CONFIG_DIR || '.omp'}/agent`, the default
@@ -24,7 +24,7 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
   // scope: `.omp/AGENTS.md` (OMP's native project context file; project memory is the shared root
   // `AGENTS.md` row) and the `.omp/.mcp.json` / user `.mcp.json` compatibility spellings.
   {
-    id: 'omp-sdk.user.settings',
+    id: `${id}.user.settings`,
     kind: 'settings',
     scope: 'user',
     resolve: (_repo, home) => join(ompHome(home), 'config.yml'),
@@ -36,7 +36,7 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
     docsUrl: OMP_CONFIG_DOCS,
   },
   {
-    id: 'omp-sdk.project.settings',
+    id: `${id}.project.settings`,
     kind: 'settings',
     scope: 'project',
     resolve: (repo) => join(repo, '.omp', 'config.yml'),
@@ -48,7 +48,7 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
     docsUrl: OMP_CONFIG_DOCS,
   },
   {
-    id: 'omp-sdk.user.mcp',
+    id: `${id}.user.mcp`,
     kind: 'mcp',
     scope: 'user',
     resolve: (_repo, home) => join(ompHome(home), 'mcp.json'),
@@ -61,7 +61,7 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
     docsUrl: OMP_MCP_DOCS,
   },
   {
-    id: 'omp-sdk.project.mcp',
+    id: `${id}.project.mcp`,
     kind: 'mcp',
     scope: 'project',
     resolve: (repo) => join(repo, '.omp', 'mcp.json'),
@@ -74,7 +74,7 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
     docsUrl: OMP_MCP_DOCS,
   },
   {
-    id: 'omp-sdk.user.memory',
+    id: `${id}.user.memory`,
     kind: 'memory',
     scope: 'user',
     resolve: (_repo, home) => join(ompHome(home), 'AGENTS.md'),
@@ -88,11 +88,12 @@ export const OMP_CONFIG_FILES: readonly RunnerConfigFile[] = [
 
   // <repo>/AGENTS.md, shared with Codex, OpenCode, Pi and OMP: the catalog lists it once.
   PROJECT_AGENTS_FILE,
-];
+  ];
+}
 
 /** The OMP tab of Settings → Agent config (the `agentConfig` of its `configFiles` part). Data only. */
-export const OMP_AGENT_CONFIG: RunnerAgentConfig = {
-  label: 'OMP SDK',
+export const ompAgentConfig = ({ name }: RunnerIdentity): RunnerAgentConfig => ({
+  label: name,
   note: EDITOR_PLUS_COMMIT_NOTE,
   groups: [
     { id: 'settings', label: 'Settings' },
@@ -103,4 +104,4 @@ export const OMP_AGENT_CONFIG: RunnerAgentConfig = {
     },
     { id: 'memory', label: 'Memory & instructions' },
   ],
-};
+});

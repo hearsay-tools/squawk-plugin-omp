@@ -1,4 +1,3 @@
-import { RUNNER_ID } from './identity.js';
 import { contentText, isRecord, number, ompSkillPrompt, ompRpcError as rpcError, string } from '@hearsay-tools/squawk/plugin/pi-rpc';
 import { toolDisplay } from '@hearsay-tools/squawk/plugin/runtime';
 import { childScope, lifecycleStatus, ompToolPlan, singleFormSubagent, startSubagentEntry, withSubagent } from './omp-subagent-rows.js';
@@ -14,8 +13,9 @@ const EMPTY_LANE = {
     endedItems: new Set(),
     textByItem: new Map(),
 };
-export function createOmpUiState() {
+export function createOmpUiState(backend) {
     return {
+        backend,
         sessionStarted: false,
         sessionId: null,
         turnSeq: 0,
@@ -180,7 +180,7 @@ function mapResponse(value, state) {
         if (sessionId && !state.sessionStarted) {
             const model = isRecord(value.data.model) ? string(value.data.model.id) : undefined;
             return {
-                events: [{ type: 'session.started', sessionId, backend: RUNNER_ID, ...(model ? { model } : {}) }],
+                events: [{ type: 'session.started', sessionId, backend: state.backend, ...(model ? { model } : {}) }],
                 state: { ...state, sessionStarted: true, sessionId },
             };
         }

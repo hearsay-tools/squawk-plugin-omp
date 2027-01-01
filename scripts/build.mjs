@@ -8,6 +8,7 @@ if (existsSync('dist/bundle')) renameSync('dist/bundle', saved);
 try {
   execFileSync('hsq', ['plugins', 'build'], { stdio: 'inherit' });
   chmodSync('dist/launch.js', 0o755);
+  chmodSync('dist/dry-run.js', 0o755);
 } finally {
   if (existsSync(saved)) renameSync(saved, 'dist/bundle');
 }

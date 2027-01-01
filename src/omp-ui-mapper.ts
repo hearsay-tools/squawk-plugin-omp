@@ -1,4 +1,3 @@
-import { RUNNER_ID } from './identity.js';
 /**
  * Pure OMP (Oh My Pi) RPC → normalized protocol-v2 mapper (#595).
  *
@@ -58,6 +57,8 @@ export interface OmpUiMapperState extends OmpTextLane {
   /** Session totals survive turn completion and include late child reports. */
   readonly sessionUsage: TokenUsage | null;
   readonly sessionCostUsd: number | null;
+  /** The runner ID that `session.started` reports. */
+  readonly backend: string;
   /**
    * Provider failure of the attempt in flight, released at `session_settled` or by
    * `ompFlushProviderError` on stream end, cleared by a later successful `message_end` —
@@ -102,8 +103,9 @@ const EMPTY_LANE: OmpTextLane = {
   textByItem: new Map(),
 };
 
-export function createOmpUiState(): OmpUiMapperState {
+export function createOmpUiState(backend: string): OmpUiMapperState {
   return {
+    backend,
     sessionStarted: false,
     sessionId: null,
     turnSeq: 0,
@@ -280,7 +282,7 @@ function mapResponse(value: Record<string, unknown>, state: OmpUiMapperState): O
     if (sessionId && !state.sessionStarted) {
       const model = isRecord(value.data.model) ? string(value.data.model.id) : undefined;
       return {
-        events: [{ type: 'session.started', sessionId, backend: RUNNER_ID, ...(model ? { model } : {}) }],
+        events: [{ type: 'session.started', sessionId, backend: state.backend, ...(model ? { model } : {}) }],
         state: { ...state, sessionStarted: true, sessionId },
       };
     }

@@ -1,12 +1,12 @@
 import { BINARY } from './identity.js';
 /** How the cockpit and server messages name the OMP runner (its `display` part). */
-export const OMP_DISPLAY = {
-    displayName: 'OMP SDK',
-    modelListName: 'OMP SDK',
+export const ompDisplay = ({ name, description }) => ({
+    displayName: name,
+    modelListName: name,
     modelIdScope: 'provider-spanning',
-    pickerLabel: 'OMP SDK',
-    pickerDescription: 'Oh My Pi SDK (provider/model)',
+    pickerLabel: name,
+    pickerDescription: description,
     icon: 'bot',
     installHint: 'https://github.com/hearsay-tools/squawk-plugin-omp',
     loginCommand: `"${BINARY}" login`,
-};
+});

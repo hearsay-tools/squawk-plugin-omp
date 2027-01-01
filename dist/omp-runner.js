@@ -1,10 +1,9 @@
-import { RUNNER_ID, BINARY, binOverride, installHint } from './identity.js';
-import { skillOf, validSkillMessage, SessionEndedBeforeAcknowledgement, ompRequestedTools, ownLookup, signalSession, spawnSessionLeader, buildChildEnv, readNdjson, summarizeRunnerStderr, boundOutputDrainAfterExit, DEFAULT_RUNNER_TIMINGS, nativeMockPath } from '@hearsay-tools/squawk/plugin/runtime';
+import { BINARY, DRY_RUN_BINARY, OMP_SDK, binOverride, installHint } from './identity.js';
+import { skillOf, validSkillMessage, SessionEndedBeforeAcknowledgement, ompRequestedTools, ownLookup, signalSession, spawnSessionLeader, buildChildEnv, readNdjson, summarizeRunnerStderr, boundOutputDrainAfterExit, DEFAULT_RUNNER_TIMINGS } from '@hearsay-tools/squawk/plugin/runtime';
 import { productEnv } from '@hearsay-tools/squawk/plugin';
 import { isRecord, parseRpcLine, ompRpcError as rpcError, string, toPiPrompt, truncate, waitForExit, armEndWatchdog, dispatchPiTurnMessage, PiRpcInput, PiRpcStartup, PiTextBlocks, settlePiFamilyExit } from '@hearsay-tools/squawk/plugin/pi-rpc';
 import { parseEffort } from '@hearsay-tools/squawk/plugin/runtime';
 import { OMP_FACTS } from './facts.js';
-import { OMP_MOCK } from './mock.js';
 import { OMP_SPEC_SUPPORT, OMP_MINIMAL_ARGS } from './spec-support.js';
 import { createOmpUiState, mapOmpRpcMessage, ompFlushProviderError, ompMessageUsage, ompProviderErrorMessage, ompTurnStarted, } from './omp-ui-mapper.js';
 /**
@@ -126,26 +125,24 @@ function missingLifecycleTools(dump) {
     const names = new Set(Array.isArray(dump) ? dump.filter(isRecord).map(tool => tool.name) : []);
     return ['squawk_wait', 'squawk_ask', 'squawk_done'].filter(name => !names.has(name));
 }
-export function buildOmpRunnerEnv(extraEnv) { return buildChildEnv({ backend: RUNNER_ID, extraEnv }); }
+export function buildOmpRunnerEnv(backend, extraEnv) { return buildChildEnv({ backend, extraEnv }); }
 /**
  * One Bun process per session. A turn ends on session_settled, or when the
  * opening prompt completes without invoking the agent. agent_end is too early.
  */
 export class OmpRunner {
-    backend = RUNNER_ID;
+    backend;
     specSupport = OMP_SPEC_SUPPORT;
     systemPromptOnResume = OMP_FACTS.systemPromptOnResume;
     facts = OMP_FACTS;
     inputDelivery = OMP_FACTS.inputDelivery;
     bin;
-    mock;
     timeoutMs;
     killGraceMs;
     lastSession = null;
     constructor(opts = {}) {
-        const bin = opts.bin ?? binOverride();
-        this.mock = bin === undefined && productEnv('DRY_RUN') === '1';
-        this.bin = bin ?? (this.mock ? nativeMockPath(OMP_MOCK) : BINARY);
+        this.backend = opts.id ?? OMP_SDK.id;
+        this.bin = opts.bin ?? binOverride() ?? (productEnv('DRY_RUN') === '1' ? DRY_RUN_BINARY : BINARY);
         this.timeoutMs = opts.timeoutMs;
         this.killGraceMs = opts.killGraceMs;
     }
@@ -161,12 +158,10 @@ export class OmpRunner {
         let inputError;
         const stderr = [];
         const spawnOmp = (args) => {
-            // Squawk's built-in dry-run fixture speaks the CLI dialect, not the SDK wrapper's.
-            const argv = this.mock ? [...args.slice(1), ...(spec.squawkTools ? ['--extension', 'mock'] : [])] : args;
-            const spawned = spawnSessionLeader(this.bin, argv, {
+            const spawned = spawnSessionLeader(this.bin, args, {
                 cwd: spec.cwd,
                 timings: spec.timings,
-                env: buildOmpRunnerEnv(spec.env),
+                env: buildOmpRunnerEnv(this.backend, spec.env),
                 scope: spec.scope,
             });
             boundOutputDrainAfterExit(spawned);
@@ -210,7 +205,7 @@ export class OmpRunner {
         let terminatedBySquawk = false;
         let killWatchdog;
         let interruptKillTimer;
-        let ompUi = createOmpUiState();
+        let ompUi = createOmpUiState(this.backend);
         const textChunks = [];
         const textBlocks = new PiTextBlocks('omp-text', textChunks, onEvent);
         const flushText = () => textBlocks.flush();
