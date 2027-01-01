@@ -1,8 +1,16 @@
 # Oh My Pi SDK runner for Squawk
 
-Choose **OMP SDK** (`omp-sdk`) to run a task with the Oh My Pi SDK. This plugin
-runs alongside the built-in `omp` runner. It does not change existing workflows,
-replace `omp` on your PATH, or migrate tasks between runners.
+Choose **OMP** to run a task with the Oh My Pi SDK. The plugin does not change or use
+the `omp` program on your PATH.
+
+| Squawk | Runners from this plugin |
+| --- | --- |
+| Bundles its own `omp` runner | `omp-sdk` (**OMP SDK**), beside the bundled `omp` |
+| Has no bundled `omp` runner | `omp` (**OMP**) and `omp-sdk` (**OMP SDK**) |
+
+Both IDs run the same adapter with the same OMP profile. `omp` continues the tasks,
+workflows and defaults that the bundled runner saved. `omp-sdk` continues the tasks that
+an earlier version of this plugin saved. Use `omp` for new work when both are there.
 
 ## Install
 
@@ -19,7 +27,7 @@ separate Bun, OMP, companion checkout or PATH change is needed.
    hsq plugins install git+https://github.com/hearsay-tools/squawk-plugin-omp.git
    ```
 
-2. Restart Squawk. Choose **OMP SDK** for a new task. The SDK shares your OMP
+2. Restart Squawk. Choose **OMP** (or **OMP SDK**, see the table) for a new task. The SDK shares your OMP
    profile, including settings, sessions and logins. Sign in through Squawk if
    needed. Check `hsq discover models --runner=omp-sdk` if no model appears.
 
@@ -34,7 +42,9 @@ Update the plugin in Squawk to update both parts. If upgrading from 0.1, remove
 `HSQ_OMP_SDK_BIN` from the server environment to use the bundle. You can keep
 that override to select an absolute path to a compatible companion. On other
 platforms the plugin still looks for `squawk-omp-sdk` on PATH. `HSQ_OMP_BIN`
-controls only the built-in runner.
+controls only the runner that older Squawk versions bundle. This plugin ignores it.
+
+With `HSQ_DRY_RUN=1` the plugin answers each prompt with a fixed text and calls no model.
 
 ## How it works
 

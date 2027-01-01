@@ -1,5 +1,5 @@
-import { RUNNER_ID } from './identity.js';
-import { z } from '@hearsay-tools/squawk/plugin';
+import { DRY_RUN_BINARY, OMP_SDK, binOverride } from './identity.js';
+import { productEnv, z } from '@hearsay-tools/squawk/plugin';
 import { skillOutput, skillProbe } from '@hearsay-tools/squawk/plugin/runtime';
 const listSchema = z.object({ skills: z.array(z.object({ name: z.string(), description: z.string().optional(),
         filePath: z.string(), source: z.string() })),
@@ -16,7 +16,9 @@ export function parseOmpSkills(value) {
         }), problems: result.warnings.map(w => ({ message: w.message, ...(w.skillPath ? { path: w.skillPath } : {}) })) };
 }
 export function discoverOmpSkills(options) {
-    return skillProbe(RUNNER_ID, ['skill', 'list', '--json'], options, async (child) => {
+    // Without this, Squawk would look for a dry-run program in its own package.
+    const bin = options.bin ?? (binOverride() === undefined && productEnv('DRY_RUN') === '1' ? DRY_RUN_BINARY : undefined);
+    return skillProbe(OMP_SDK.id, ['skill', 'list', '--json'], { ...options, ...(bin === undefined ? {} : { bin }) }, async (child) => {
         child.stdin.end();
         return parseOmpSkills(JSON.parse(await skillOutput(child)));
     });

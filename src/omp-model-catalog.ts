@@ -1,4 +1,4 @@
-import { RUNNER_ID, executable, binOverride } from './identity.js';
+import { OMP_SDK, executable, binOverride } from './identity.js';
 import { type ModelDiscoveryOptions, productEnv, type ModelProbeSpawnImpl, type ModelOption } from '@hearsay-tools/squawk/plugin';
 import { spawnModelProbe, modelProbeTeardown } from '@hearsay-tools/squawk/plugin/runtime';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
@@ -172,5 +172,5 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function spawnOmp(bin: string, args: readonly string[], cwd: string, spawnImpl?: ModelProbeSpawnImpl): ChildProcessWithoutNullStreams {
-  return spawnModelProbe(RUNNER_ID, bin, args, cwd, spawnImpl);
+  return spawnModelProbe(OMP_SDK.id, bin, args, cwd, spawnImpl);
 }

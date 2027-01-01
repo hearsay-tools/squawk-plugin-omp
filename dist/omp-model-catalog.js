@@ -1,4 +1,4 @@
-import { RUNNER_ID, executable, binOverride } from './identity.js';
+import { OMP_SDK, executable, binOverride } from './identity.js';
 import { productEnv } from '@hearsay-tools/squawk/plugin';
 import { spawnModelProbe, modelProbeTeardown } from '@hearsay-tools/squawk/plugin/runtime';
 import { effortLevelSchema } from '@hearsay-tools/squawk/plugin/runtime';
@@ -172,5 +172,5 @@ function isRecord(value) {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 export function spawnOmp(bin, args, cwd, spawnImpl) {
-    return spawnModelProbe(RUNNER_ID, bin, args, cwd, spawnImpl);
+    return spawnModelProbe(OMP_SDK.id, bin, args, cwd, spawnImpl);
 }

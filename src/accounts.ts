@@ -8,5 +8,4 @@ export const OMP_ACCOUNTS = {
   layout: { envVar: null, defaultBindsHome: false, stateFile: 'in-home' },
   // omp carries no named accounts; the discovered default is an agent dir.
   dirMarkers: ['agent.db', 'config.yml', 'sessions'],
-  homeSlot: 'ompSdk',
-} as const satisfies RunnerAccountsData;
+} as const satisfies Omit<RunnerAccountsData, 'homeSlot'>;
